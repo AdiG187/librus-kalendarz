@@ -1,0 +1,32 @@
+services:
+  librus-kalendarz:
+    # obraz budowany przez GitHub Actions z tego repozytorium (ghcr.io/<właściciel>/<repo>)
+    image: ghcr.io/OWNER/librus-kalendarz:latest
+    container_name: librus-kalendarz
+    restart: unless-stopped
+    ports:
+      - 3015:8000
+    volumes:
+      - ./data:/data
+    environment:
+      TZ: Europe/Warsaw
+
+      # --- Librus: konto RODZICA (tylko odczyt) – wartości w pliku .env obok compose ---
+      LIBRUS_USERNAME: ${LIBRUS_USERNAME}
+      LIBRUS_PASSWORD: ${LIBRUS_PASSWORD}
+
+      # --- Claude: tylko nowe wiadomości od nauczycieli ---
+      AI_BACKEND: cli                 # cli = subskrypcja (token), api = ANTHROPIC_API_KEY, off = bez Claude
+      AI_MODEL: sonnet
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN}   # z `claude setup-token` (sk-ant-oat01-…)
+      # ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+
+      # --- harmonogram (można zmienić w panelu) ---
+      CHECK_INTERVAL_MIN: "60"
+      ACTIVE_HOURS: "7-21"
+      MODE: review                    # review = przycisk Wyślij, auto = od razu do kalendarza
+
+      # Dane dziecka, klasa, wychowawca, adres logowania, kolor i przypomnienia
+      # ustawiasz w panelu: Ustawienia → „Dziecko i szkoła”.
+
+      # DEMO: "1"                     # dane testowe, bez Librusa i Google

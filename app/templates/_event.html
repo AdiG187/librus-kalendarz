@@ -1,0 +1,32 @@
+{% set dni = ['pon','wt','śr','czw','pt','sob','nd'] %}
+<div class="ev">
+  <div class="date"><b>{{ e.date[8:10] }}</b><span>{{ e.date[5:7] }}.{{ e.time or '' }}</span></div>
+  <div class="grow">
+    <div class="title">{{ e.p.title }}</div>
+    <div class="small mute">
+      <span class="s-{{ e.status }}">{{ STATUS_PL[e.status] }}</span>
+      {% if e.status in ('proposed','error') or e.action=='update-info' %} · {{ ACTION_PL.get(e.action, e.action) }}{% endif %}
+      · {{ KIND_PL.get(e.kind, e.kind) }}
+      · {% if e.key.startswith('msg:') %}z wiadomości{% elif e.key.startswith('homework:') %}zadania domowe{% else %}Terminarz{% endif %}
+      {% if e.sent_at %} · wysłano {{ e.sent_at[5:16].replace('T',' ') }}{% endif %}
+      {% if e.gcal_link %} · <a href="{{ e.gcal_link }}" target="_blank" rel="noopener">otwórz</a>{% endif %}
+    </div>
+    {% if e.error %}<div class="small s-error">{{ e.error }}</div>{% endif %}
+    <details><summary>podgląd wpisu</summary>
+<pre>{{ e.p.description }}
+
+Przypomnienia: {% if e.p.reminders is none %}domyślne kalendarza{% else %}{% for m in e.p.reminders %}{% if m==420 %}dzień wcześniej 17:00{% elif m==900 %}dzień wcześniej 9:00{% elif m==2340 %}2 dni wcześniej 9:00{% elif m==1440 %}24 h przed{% else %}{{ m }} min przed{% endif %}{{ ', ' if not loop.last }}{% endfor %}{% endif %}
+{{ 'Wydarzenie ' ~ e.p.time if e.p.time else 'Cały dzień' }} · kolor {{ e.p.colorId }} · {{ 'wolny' if e.p.transparent else 'zajęty' }}</pre>
+    </details>
+    {% if tab == 'kalendarz' %}
+    <div class="actions">
+      {% if e.status in ('proposed','error') %}
+        <form method="post" action="/event/send" class="inline"><input type="hidden" name="key" value="{{ e.key }}"><button class="primary">Wyślij</button></form>
+        <form method="post" action="/event/skip" class="inline"><input type="hidden" name="key" value="{{ e.key }}"><button class="ghost">Pomiń</button></form>
+      {% elif e.status == 'skipped' %}
+        <form method="post" action="/event/restore" class="inline"><input type="hidden" name="key" value="{{ e.key }}"><button class="ghost">Przywróć</button></form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>

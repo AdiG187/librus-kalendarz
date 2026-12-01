@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+data/
+.env
+google-client.json
+google-token.json
+*.db

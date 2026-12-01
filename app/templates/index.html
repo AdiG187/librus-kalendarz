@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<title>Librus → Kalendarz</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1e21;--mute:#6b6e75;--line:#e6e4df;--acc:#2f6fdf;--acc-ink:#fff;
+--ok:#1f8a4c;--warn:#b26a00;--bad:#c23b3b;--chip:#efeee9;--grape:#7a5bd0}
+@media (prefers-color-scheme:dark){:root{--bg:#16171a;--card:#1f2024;--ink:#ecebe7;--mute:#9a9ca3;--line:#2d2e33;
+--acc:#6c9bff;--acc-ink:#0d1220;--chip:#2a2b30;--ok:#4cc17e;--warn:#e0a03a;--bad:#ff7a7a;--grape:#a68cff}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:max(10px,env(safe-area-inset-top)) 16px 0}
+h1{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+h1 small{font-weight:400;color:var(--mute);font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 12px}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;padding:8px 10px 10px;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent;font-size:14px}
+nav a.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+main{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:18px 4px 8px;font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:12.5px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--chip);font-size:12px;white-space:nowrap}
+.s-sent,.s-merged{color:var(--ok)}.s-proposed{color:var(--acc)}.s-error{color:var(--bad)}.s-cancelled,.s-skipped{color:var(--mute)}
+.ev{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:0;padding-top:0}
+.date{flex:none;align-self:flex-start;width:48px;text-align:center;border-radius:10px;background:var(--chip);padding:5px 0;line-height:1.1}
+.date b{display:block;font-size:18px}.date span{font-size:11px;color:var(--mute);text-transform:uppercase}
+.title{font-weight:600;overflow-wrap:anywhere}
+details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:4px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸ "}details[open] summary::before{content:"▾ "}
+pre{white-space:pre-wrap;background:var(--chip);border-radius:8px;padding:10px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:6px 0 0;overflow-wrap:anywhere}
+button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+border-radius:9px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-block;min-height:36px}
+button.primary,.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+button.ghost{background:transparent}
+form.inline{display:inline}
+input,select{font:inherit;font-size:16px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.flash{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.warnbox{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;border-top:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto;margin:0 -14px;padding:0 14px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--mute)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.run{background:var(--acc);animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.3}}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.level-error{color:var(--bad)}.level-warn{color:var(--warn)}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Librus → Kalendarz
+    <small>{{ S.get('child_prefix') or 'Librus' }}{% if S.get('class_name') %} · kl. {{ S.get('class_name') }}{% endif %}{% if cfg.DEMO %} · DEMO{% endif %}</small></h1>
+  <nav>
+    {% for k, n in [("przeglad","Przegląd"),("kalendarz","Kalendarz"),("librus","Librus"),("wiadomosci","Wiadomości"),
+                    ("nadawcy","Nauczyciele"),("zuzycie","Zużycie Claude"),("log","Log"),("ustawienia","Ustawienia")] %}
+    <a href="/?tab={{k}}" class="{{ 'on' if tab==k }}">{{ n }}</a>
+    {% endfor %}
+  </nav>
+</header>
+<main>
+{% if flash %}<div class="card flash">{{ flash }}</div>{% endif %}
+{% if not google_ok %}<div class="card warnbox">Kalendarz Google nie jest połączony – wpisy są tylko proponowane.
+  <a href="/?tab=ustawienia">Połącz w Ustawieniach →</a></div>{% endif %}
+
+{# ======================= PRZEGLĄD ======================= #}
+{% if tab == "przeglad" %}
+<div class="card row">
+  <span class="dot {{ 'run' if running else ('ok' if runs and runs[0].ok else 'bad' if runs else '') }}"></span>
+  <div class="grow">
+    <div><b>{% if running %}Sprawdzam Librusa…{% elif runs %}{{ 'Ostatnie sprawdzenie OK' if runs[0].ok else 'Ostatnie sprawdzenie nieudane' }}{% else %}Jeszcze nie sprawdzano{% endif %}</b></div>
+    <div class="small mute">
+      {% if runs %}{{ runs[0].started[5:16].replace('T',' ') }} · {% endif %}
+      następne: {{ next_run.strftime('%d.%m %H:%M') if next_run else '—' }} ·
+      tryb: <b>{{ 'automatyczny' if st.mode=='auto' else 'z zatwierdzaniem' }}</b>
+    </div>
+  </div>
+  <form method="post" action="/run" class="inline"><button class="primary" {{ 'disabled' if running }}>Sprawdź teraz</button></form>
+</div>
+
+<div class="stats">
+  <a class="stat" href="/?tab=kalendarz" style="text-decoration:none;color:inherit"><b class="s-proposed">{{ counts.get('proposed',0) }}</b><span>do wysłania</span></a>
+  <div class="stat"><b class="s-sent">{{ counts.get('sent',0) + counts.get('merged',0) }}</b><span>w kalendarzu</span></div>
+  <div class="stat"><b>{{ counts.get('skipped',0) }}</b><span>pominięte</span></div>
+  <div class="stat"><b class="{{ 's-error' if counts.get('error') }}">{{ counts.get('error',0) }}</b><span>błędy</span></div>
+</div>
+
+<h2>Najbliższe</h2>
+<div class="card">
+  {% for e in upcoming %}{% include "_event.html" %}{% else %}<span class="mute">Brak nadchodzących wpisów.</span>{% endfor %}
+</div>
+
+<h2>Ostatnie sprawdzenia</h2>
+<div class="card tablewrap"><table>
+  <tr><th>Kiedy</th><th>Wynik</th><th class="num">Nowe</th><th class="num">Zmiany</th><th class="num">Wiad.</th><th class="num">Claude</th></tr>
+  {% for r in runs[:12] %}
+  <tr><td>{{ r.started[5:16].replace('T',' ') }}<div class="small mute">{{ r.trigger }}</div></td>
+    <td>{% if r.ok %}<span class="s-sent">OK</span>{% elif r.finished %}<span class="s-error" title="{{ r.summary }}">błąd</span>{% else %}…{% endif %}</td>
+    <td class="num">{{ r.s.get('new','') if r.s is mapping }}</td><td class="num">{{ r.s.get('changed','') if r.s is mapping }}</td>
+    <td class="num">{{ r.s.get('messages_new','') if r.s is mapping }}</td><td class="num">{{ r.s.get('ai_calls','') if r.s is mapping }}</td></tr>
+  {% if not r.ok and r.finished %}<tr><td colspan="6" class="small s-error">{{ r.summary }}</td></tr>{% endif %}
+  {% else %}<tr><td colspan="6" class="mute">—</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+
+{# ======================= KALENDARZ ======================= #}
+{% if tab == "kalendarz" %}
+{% set prop = groups.get('proposed', []) + groups.get('error', []) %}
+<div class="card row">
+  <div class="grow"><b>{{ prop|length }}</b> do wysłania
+    <div class="small mute">Kalendarz: {{ st.calendar_name or st.calendar_id or 'nie wybrano' }}</div></div>
+  {% if prop %}<form method="post" action="/event/send-all" class="inline"><button class="primary">Wyślij wszystkie</button></form>{% endif %}
+</div>
+{% for status in ['proposed','error','sent','merged','skipped','cancelled'] %}
+  {% if groups.get(status) %}
+  <h2>{{ STATUS_PL[status] }} ({{ groups[status]|length }})</h2>
+  <div class="card">{% for e in groups[status] %}{% include "_event.html" %}{% endfor %}</div>
+  {% endif %}
+{% endfor %}
+{% if not groups %}<div class="card mute">Brak wpisów. Kliknij „Sprawdź teraz” w Przeglądzie.</div>{% endif %}
+{% endif %}
+
+{# ======================= LIBRUS ======================= #}
+{% if tab == "librus" %}
+<p class="small mute" style="margin:0 4px 10px">Wszystko, co odczytano z Terminarza i zadań domowych (bez Claude – regułami).</p>
+<div class="card">
+{% for it in items %}
+  {% set ev = ev_by_source.get(it.id) %}
+  <div class="ev">
+    <div class="date"><b>{{ it.date[8:10] }}</b><span>{{ it.date[5:7] }}</span></div>
+    <div class="grow">
+      <div class="title">{{ it.summary or '—' }}</div>
+      <div class="small mute">{{ 'Terminarz' if it.kind=='agenda' else 'Zadanie domowe' }}
+        {% if it.status=='gone' %} · <span class="s-error">usunięte z Librusa</span>{% endif %}
+        · {% if ev %}<span class="s-{{ ev.status }}">{{ STATUS_PL[ev.status] }}</span>{% else %}pominięte regułą (np. zastępstwo){% endif %}</div>
+      <details><summary>dane z Librusa</summary><pre>{{ it.raw | tojson(indent=2) }}</pre></details>
+    </div>
+  </div>
+{% else %}<span class="mute">Brak danych.</span>{% endfor %}
+</div>
+{% endif %}
+
+{# ======================= WIADOMOŚCI ======================= #}
+{% if tab == "wiadomosci" %}
+<p class="small mute" style="margin:0 4px 10px">Treść pobierana jest tylko od nauczycieli z listy (pobranie = „przeczytana” w Librusie).
+Pozostałe widać tylko z tematem.</p>
+<div class="card">
+{% for m in messages %}
+  <div class="ev">
+    <div class="grow">
+      <div class="row"><span class="title grow">{{ m.title }}</span>
+        {% if not m.allowed %}<span class="chip">odfiltrowana</span>
+        {% elif m.processed==1 %}<span class="chip s-sent">przetworzona</span>
+        {% elif m.processed==3 %}<span class="chip s-error">błąd</span>
+        {% else %}<span class="chip s-proposed">czeka</span>{% endif %}</div>
+      <div class="small mute">{{ m.author }} · {{ m.date }}</div>
+      {% if m.ai %}
+        {% if m.ai.summary %}<div class="small" style="margin-top:4px">🤖 {{ m.ai.summary }}
+          {% if m.ai.events is defined %}– terminów: {{ m.ai.events|length }}{% endif %}
+          {% if m.ai.duplicates %}<span class="mute">(pominięte duplikaty Terminarza: {{ m.ai.duplicates|join(', ') }})</span>{% endif %}</div>{% endif %}
+        {% if m.ai.error %}<div class="small s-error">{{ m.ai.error }}</div>{% endif %}
+      {% endif %}
+      {% if m.content %}<details><summary>treść</summary><pre>{{ m.content }}</pre>
+        {% if m.ai %}<pre>{{ m.ai | tojson(indent=2) }}</pre>{% endif %}</details>{% endif %}
+      <div class="actions">
+        {% if not m.allowed %}<form method="post" action="/message/allow-author" class="inline">
+          <input type="hidden" name="href" value="{{ m.href }}"><button class="ghost">Zezwól na tego nadawcę</button></form>{% endif %}
+        {% if m.processed==3 %}<form method="post" action="/message/retry" class="inline">
+          <input type="hidden" name="href" value="{{ m.href }}"><button class="ghost">Spróbuj ponownie</button></form>{% endif %}
+      </div>
+    </div>
+  </div>
+{% else %}<span class="mute">Brak wiadomości.</span>{% endfor %}
+</div>
+{% endif %}
+
+{# ======================= NADAWCY ======================= #}
+{% if tab == "nadawcy" %}
+<p class="small mute" style="margin:0 4px 10px">Lista budowana automatycznie: wychowawca + nauczyciele z Terminarza i zadań domowych dziecka.
+Tylko od tych osób czytane są wiadomości.</p>
+<div class="card">
+{% for s in senders %}
+  <div class="ev" style="align-items:center">
+    <div class="grow"><div class="title">{{ s.name }}</div>
+      <div class="small mute">{{ s.source }}{% if s.manual %} · zmienione ręcznie{% endif %}</div></div>
+    <form method="post" action="/sender/toggle" class="inline"><input type="hidden" name="name" value="{{ s.name }}">
+      <button class="{{ 'primary' if s.allowed else 'ghost' }}">{{ 'Dozwolony' if s.allowed else 'Zablokowany' }}</button></form>
+  </div>
+{% else %}<span class="mute">Lista pojawi się po pierwszym sprawdzeniu.</span>{% endfor %}
+</div>
+<div class="card"><form method="post" action="/sender/add">
+  <label>Dodaj osobę (np. pedagog szkolny) – „Imię Nazwisko”</label>
+  <div class="row"><input name="name" class="grow" required style="width:auto"><button class="primary">Dodaj</button></div>
+</form></div>
+{% endif %}
+
+{# ======================= ZUŻYCIE ======================= #}
+{% if tab == "zuzycie" %}
+<p class="small mute" style="margin:0 4px 10px">Claude działa tylko przy nowej wiadomości od nauczyciela. Terminarz i zadania – bez Claude.
+Koszt to wartość wg cennika API, którą zwraca Claude Code; na subskrypcji to miara zużycia limitu, nie rachunek.</p>
+<div class="card tablewrap"><table>
+  <tr><th>Miesiąc</th><th class="num">Wywołań</th><th class="num">Tokeny wej.</th><th class="num">z cache</th><th class="num">wyj.</th><th class="num">≈ USD</th></tr>
+  {% for u in usage %}<tr><td>{{ u.m }}</td><td class="num">{{ u.n }}</td><td class="num">{{ '{:,}'.format(u.i or 0).replace(',',' ') }}</td>
+    <td class="num">{{ '{:,}'.format(u.c or 0).replace(',',' ') }}</td><td class="num">{{ '{:,}'.format(u.o or 0).replace(',',' ') }}</td>
+    <td class="num">{{ '%.2f'|format(u.cost) if u.cost is not none else '—' }}</td></tr>
+  {% else %}<tr><td colspan="6" class="mute">Jeszcze bez wywołań.</td></tr>{% endfor %}
+</table></div>
+<h2>Ostatnie wywołania</h2>
+<div class="card tablewrap"><table>
+  <tr><th>Kiedy</th><th>Model</th><th class="num">Wej.</th><th class="num">Wyj.</th><th class="num">≈ USD</th></tr>
+  {% for c in calls %}<tr><td>{{ c.ts[5:16].replace('T',' ') }}{% if not c.ok %} <span class="s-error">błąd</span>{% endif %}</td><td>{{ c.backend }} / {{ c.model }}</td>
+    <td class="num">{{ (c.input_tokens or 0) + (c.cache_read_tokens or 0) }}</td><td class="num">{{ c.output_tokens }}</td>
+    <td class="num">{{ '%.3f'|format(c.cost_usd) if c.cost_usd is not none else '—' }}</td></tr>
+  {% else %}<tr><td colspan="5" class="mute">—</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+
+{# ======================= LOG ======================= #}
+{% if tab == "log" %}
+<div class="card tablewrap"><table>
+  {% for l in log %}<tr><td class="small mute" style="white-space:nowrap">{{ l.ts[5:19].replace('T',' ') }}</td>
+    <td class="small level-{{ l.level }}">{{ l.msg }}</td></tr>{% else %}<tr><td class="mute">Pusto.</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+
+{# ======================= USTAWIENIA ======================= #}
+{% if tab == "ustawienia" %}
+<h2>Działanie</h2>
+<div class="card"><form method="post" action="/settings">
+  <label>Tryb</label>
+  <select name="mode">
+    <option value="review" {{ 'selected' if st.mode=='review' }}>Z zatwierdzaniem (przycisk Wyślij)</option>
+    <option value="auto" {{ 'selected' if st.mode=='auto' }}>Automatyczny (od razu)</option>
+  </select>
+  <div class="row">
+    <div class="grow"><label>Sprawdzaj co (min)</label><input name="interval" type="number" min="15" max="720" value="{{ st.interval }}"></div>
+    <div class="grow"><label>W godzinach</label><input name="hours" value="{{ st.hours }}" placeholder="7-21"></div>
+  </div>
+  <label>Kalendarz Google</label>
+  {% if calendars %}
+  <select name="calendar">
+    <option value="">— bez zmian —</option>
+    {% for c in calendars %}<option value="{{ c.id }}|{{ c.summary }}" {{ 'selected' if c.id==st.calendar_id }}>{{ c.summary }}</option>{% endfor %}
+  </select>
+  {% else %}<div class="small mute">{{ calendars_error or 'Najpierw połącz z Google.' }}</div>{% endif %}
+  <div class="actions"><button class="primary">Zapisz</button></div>
+</form></div>
+
+<h2>Google Calendar</h2>
+<div class="card">
+  {% if cfg.DEMO %}<span class="mute">Tryb DEMO – bez Google.</span>
+  {% elif google_ok %}<span class="s-sent">✓ Połączono</span> <span class="small mute">· można połączyć ponownie poniżej</span>
+  {% endif %}
+  {% if not cfg.DEMO %}
+  <ol class="small" style="padding-left:18px">
+    <li>{% if google_client %}<span class="s-sent">✓</span> Plik klienta OAuth wgrany{% else %}Wgraj plik klienta OAuth (typ „Aplikacja komputerowa”) z Google Cloud – patrz README{% endif %}
+      <form method="post" action="/google/client" enctype="multipart/form-data" class="row" style="margin-top:6px">
+        <input type="file" name="file" accept=".json,application/json" class="grow" style="width:auto"><button>Wgraj</button></form></li>
+    {% if google_client %}
+    <li style="margin-top:10px"><a class="btn primary" href="/google/auth" target="_blank" rel="noopener">Połącz z Google</a>
+      <div class="mute">Zaloguj się i zezwól. Na końcu przeglądarka pokaże błąd strony <b>localhost</b> – to normalne.
+      Skopiuj cały adres z paska i wklej poniżej.</div></li>
+    <li style="margin-top:10px"><form method="post" action="/google/finish">
+      <input name="url" placeholder="http://localhost:8765/?state=…&code=…" required>
+      <div class="actions"><button class="primary">Zakończ łączenie</button></div></form></li>
+    {% endif %}
+  </ol>
+  {% endif %}
+</div>
+
+<h2>Dziecko i szkoła</h2>
+<form method="post" action="/settings/profile">
+<div class="card">
+  {% if student %}<div class="small mute" style="margin-bottom:4px">Z Librusa: <b>{{ student.get('name','—') }}</b>,
+    klasa {{ student.get('class_name','—') }}, wychowawca: {{ student.get('tutor','—') }}</div>{% endif %}
+  {% for key in ['child_prefix','class_name','tutor','login_url'] %}{% set f = S.FIELDS[key] %}
+  <label>{{ f[0] }}</label>
+  <input name="{{ key }}" value="{{ S.get(key) }}" {% if key=='login_url' %}placeholder="puste = zwykłe logowanie Librusa"{% endif %}>
+  <div class="small mute">{{ f[1] }}</div>
+  {% endfor %}
+</div>
+
+<h2>Wygląd wpisów</h2>
+<div class="card">
+  <label>{{ S.FIELDS['color_id'][0] }}</label>
+  <select name="color_id">{% for k, n in S.COLORS.items() %}<option value="{{ k }}" {{ 'selected' if k==S.get('color_id') }}>{{ n }}</option>{% endfor %}</select>
+  <div class="row">
+    <div class="grow"><label>{{ S.FIELDS['lookahead_days'][0] }}</label><input type="number" min="1" max="120" name="lookahead_days" value="{{ S.get('lookahead_days') }}"></div>
+    <div class="grow"><label>{{ S.FIELDS['messages_max_age_days'][0] }}</label><input type="number" min="1" max="120" name="messages_max_age_days" value="{{ S.get('messages_max_age_days') }}"></div>
+  </div>
+  <div class="small mute" style="margin-top:8px">Podgląd tytułu: <b>{{ S.title_prefix() }}Sprawdzian: Matematyka 📝</b> · opis: „{{ S.description_line() }}”</div>
+</div>
+
+<h2>Przypomnienia</h2>
+<div class="card">
+  <div class="small mute">Minuty przed początkiem dnia wydarzenia, po przecinku (maks. 5). <b>420</b> = dzień wcześniej 17:00,
+    <b>900</b> = dzień wcześniej 9:00, <b>2340</b> = 2 dni wcześniej 9:00. „domyślne” = przypomnienia kalendarza, „brak” = bez.</div>
+  {% for kind, (label, _) in S.REMINDER_KINDS.items() %}
+  <div class="row" style="margin-top:8px">
+    <div style="width:150px" class="small">{{ label }}</div>
+    <input name="r_{{ kind }}" value="{{ S.reminders_text(kind) }}" class="grow" style="width:auto">
+    <div class="small mute" style="width:100%">→ {{ S.human(S.reminders(kind), kind == 'zebranie') }}</div>
+  </div>
+  {% endfor %}
+</div>
+<div class="actions" style="margin-bottom:16px"><button class="primary">Zapisz dane i wygląd</button></div>
+</form>
+
+<h2>Konfiguracja serwera (docker-compose)</h2>
+<div class="card small">
+  <div>Claude: <b>{{ cfg.AI_BACKEND }}</b> / {{ cfg.AI_MODEL }} · login Librusa: {{ 'ustawiony' if cfg.LIBRUS_USERNAME else 'brak' }}</div>
+  <div class="mute">Login, hasło i token Claude są tylko w zmiennych środowiskowych kontenera – nie w panelu i nie w repozytorium.</div>
+</div>
+{% endif %}
+</main>
+{% if running %}<script>setTimeout(()=>location.reload(),4000)</script>{% endif %}
+</body>
+</html>
